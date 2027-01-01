@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Flight Year in Review | Cathay Pacific</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, DM Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Visualization Libraries (Loaded safely; fallbacks handle any CDN failure) -->
+  <script src="https://unpkg.com/globe.gl"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['Playfair Display', 'Georgia', 'serif'],
+              sans: ['DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            },
+            colors: {
+              alabaster: '#FAF9F6',
+              linen: '#F3F0EB',
+              hairline: '#E6E2DC',
+              charcoal: '#2C3034',
+              stone: '#6B7280',
+              sage: '#6B9080',
+              dusty: '#5B82A6',
+              terracotta: '#C98474',
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-alabaster: #FAF9F6;
+      --card-white: #FFFFFF;
+      --border-hairline: #E6E2DC;
+      --text-charcoal: #2C3034;
+      --text-stone: #6B7280;
+      --accent-sage: #6B9080;
+      --accent-dusty: #5B82A6;
+      --accent-terracotta: #C98474;
+    }
+
+    body {
+      background-color: var(--bg-alabaster);
+      color: var(--text-charcoal);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .editorial-card {
+      background: var(--card-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(44, 48, 52, 0.035);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .editorial-card:hover {
+      border-color: #D6CFC7;
+      box-shadow: 0 8px 28px rgba(44, 48, 52, 0.06);
+    }
+
+    /* Split-flap (Solari departure board) styling */
+    .split-flap-board {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      perspective: 420px;
+      vertical-align: middle;
+    }
+
+    .split-flap-tile {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-weight: 600;
+      color: #FAF9F6;
+      background: linear-gradient(180deg, #3A3F45 0%, #2C3034 49%, #232629 51%, #31353A 100%);
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(44, 48, 52, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      line-height: 1;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+
+    .split-flap-tile::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(15, 17, 19, 0.65);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .split-flap-tile.is-space {
+      background: transparent;
+      box-shadow: none;
+      min-width: 0.35em;
+    }
+
+    .split-flap-tile.is-space::after {
+      display: none;
+    }
+
+    .split-flap-tile.is-punct {
+      background: linear-gradient(180deg, #434950 0%, #31353A 50%, #292C30 100%);
+      color: #D4C5B9;
+    }
+
+    /* Fallback plain text displayed before JS hydrates tiles */
+    .split-flap-fallback {
+      display: inline-block;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-weight: 600;
+      color: #FAF9F6;
+      background: #2C3034;
+      border-radius: 3px;
+      padding: 0.25em 0.5em;
+      letter-spacing: 0.06em;
+    }
+
+    .split-flap-lg .split-flap-tile,
+    .split-flap-lg .split-flap-fallback {
+      min-width: 1.05em;
+      height: 1.48em;
+      font-size: 1.4rem;
+      padding: 0 0.14em;
+    }
+    @media (min-width: 640px) {
+      .split-flap-lg .split-flap-tile,
+      .split-flap-lg .split-flap-fallback {
+        font-size: 1.55rem;
+      }
+    }
+
+    .split-flap-md .split-flap-tile,
+    .split-flap-md .split-flap-fallback {
+      min-width: 1.02em;
+      height: 1.42em;
+      font-size: 1.12rem;
+      padding: 0 0.12em;
+    }
+
+    .split-flap-sm .split-flap-tile,
+    .split-flap-sm .split-flap-fallback {
+      min-width: 0.96em;
+      height: 1.38em;
+      font-size: 0.8rem;
+      padding: 0 0.12em;
+    }
+
+    .split-flap-xs .split-flap-tile,
+    .split-flap-xs .split-flap-fallback {
+      min-width: 0.94em;
+      height: 1.35em;
+      font-size: 0.72rem;
+      padding: 0 0.10em;
+    }
+
+    @keyframes flapTick {
+      0% { transform: rotateX(0deg); }
+      45% { transform: rotateX(-78deg); }
+      55% { transform: rotateX(78deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    .split-flap-tile.flipping {
+      animation: flapTick 0.2s ease-in-out;
+    }
+
+    #globe-container canvas {
+      outline: none;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF9F6; }
+    ::-webkit-scrollbar-thumb { background: #D4C5B9; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#6B9080]/20 selection:text-[#2C3034]">
+
+  <!-- Top Editorial Header -->
+  <header class="sticky top-0 z-40 border-b border-[#E6E2DC] bg-[#FAF9F6]/92 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F0EB] border border-[#E6E2DC] text-[#6B9080]">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl font-semibold tracking-tight text-[#2C3034] sm:text-2xl">2026 Flight Year in Review</h1>
+          <p class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#6B7280]">Cathay Pacific · Operating Sectors Only</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="replay-board-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#2C3034] border border-[#E6E2DC] shadow-sm transition hover:border-[#6B9080] hover:text-[#6B9080] active:scale-95">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Replay Board</span>
+        </button>
+        <span class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 font-mono text-[11px] text-[#6B7280] border border-[#E6E2DC] shadow-sm">
+          <span class="h-2 w-2 rounded-full bg-[#6B9080]"></span>
+          Logbook_v2 Verified
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-10 px-5 py-8 sm:px-8 sm:py-10">
+
+    <!-- 1. HERO KPI SPLIT-FLAP CARDS (5 CARDS WITH VISIBLE FALLBACK TEXT) -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="editorial-card p-5">
+        <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">Total Distance</p>
+        <div class="mt-3 flex flex-wrap items-baseline gap-1.5">
+          <span id="kpi-distance" class="split-flap-board split-flap-lg" data-flap-text="300,502">
+            <span class="split-flap-fallback">300,502</span>
+          </span>
+          <span class="font-mono text-[11px] font-medium text-[#5B82A6]">NM</span>
+        </div>
+        <p class="mt-2.5 text-xs text-[#6B7280]">556,529 km flown</p>
+      </div>
+
+      <div class="editorial-card p-5">
+        <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">Earth Laps</p>
+        <div class="mt-3 flex flex-wrap items-baseline gap-1.5">
+          <span id="kpi-laps" class="split-flap-board split-flap-lg" data-flap-text="13.89x">
+            <span class="split-flap-fallback">13.89x</span>
+          </span>
+        </div>
+        <p class="mt-2.5 text-xs text-[#6B7280]">21,639 NM / lap</p>
+      </div>
+
+      <div class="editorial-card p-5">
+        <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">Block Hours</p>
+        <div class="mt-3 flex flex-wrap items-baseline gap-1.5">
+          <span id="kpi-hours" class="split-flap-board split-flap-lg" data-flap-text="815.3">
+            <span class="split-flap-fallback">815.3</span>
+          </span>
+          <span class="font-mono text-[11px] font-medium text-[#C98474]">HRS</span>
+        </div>
+        <p class="mt-2.5 text-xs text-[#6B7280]">34.0 days in the air</p>
+      </div>
+
+      <div class="editorial-card p-5">
+        <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">Operating Sectors</p>
+        <div class="mt-3 flex flex-wrap items-baseline gap-1.5">
+          <span id="kpi-sectors" class="split-flap-board split-flap-lg" data-flap-text="161">
+            <span class="split-flap-fallback">161</span>
+          </span>
+          <span class="font-mono text-[11px] font-medium text-[#6B7280]">SECTORS</span>
+        </div>
+        <p class="mt-2.5 text-xs text-[#6B7280]">39 airports total</p>
+      </div>
+
+      <div class="editorial-card p-5 sm:col-span-2 lg:col-span-1">
+        <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">Regions Visited</p>
+        <div class="mt-3 flex flex-wrap items-baseline gap-1.5">
+          <span id="kpi-regions" class="split-flap-board split-flap-lg" data-flap-text="20">
+            <span class="split-flap-fallback">20</span>
+          </span>
+          <span class="font-mono text-[11px] font-medium text-[#6B9080]">REGIONS</span>
+        </div>
+        <p class="mt-2.5 text-xs text-[#6B7280]">Global footprints</p>
+      </div>
+    </section>
+
+    <!-- 2. BRIGHT 3D GLOBE WITH STATIC COLOR-CODED ROUTES -->
+    <section id="globe-section" class="editorial-card overflow-hidden">
+      <div class="flex flex-col gap-4 border-b border-[#E6E2DC] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B9080]">Global Route Atlas</p>
+          <h2 class="font-serif text-xl font-medium text-[#2C3034] mt-0.5">2026 Great-Circle Network</h2>
+          <p class="text-xs text-[#6B7280] mt-0.5">Static high-contrast routes radiating from Hong Kong (HKG). Click any airport or arc to inspect.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="route-filters">
+          <button type="button" data-filter="all" class="filter-btn active rounded-full bg-[#5B82A6] px-3.5 py-1.5 text-xs font-medium text-white border border-[#5B82A6] transition hover:opacity-90">
+            All Routes
+          </button>
+          <button type="button" data-filter="long" class="filter-btn rounded-full bg-[#F3F0EB] px-3.5 py-1.5 text-xs font-medium text-[#2C3034] border border-[#E6E2DC] transition hover:bg-[#E6E2DC]">
+            Long-Haul (&gt;3,000 NM)
+          </button>
+          <button type="button" data-filter="regional" class="filter-btn rounded-full bg-[#F3F0EB] px-3.5 py-1.5 text-xs font-medium text-[#2C3034] border border-[#E6E2DC] transition hover:bg-[#E6E2DC]">
+            Asia / Regional (&le;3,000 NM)
+          </button>
+          <button type="button" id="reset-hkg-btn" class="rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-[#2C3034] border border-[#E6E2DC] transition hover:border-[#6B9080] hover:text-[#6B9080]">
+            Reset to HKG
+          </button>
+          <button type="button" id="toggle-rotate-btn" class="rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-[#6B7280] border border-[#E6E2DC] transition hover:border-[#5B82A6] hover:text-[#2C3034]">
+            Toggle Auto-Rotate: <span id="rotate-state">OFF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative h-[440px] w-full bg-[#F4F6F8] sm:h-[520px] lg:h-[560px]">
+        <div id="globe-container" class="h-full w-full cursor-grab active:cursor-grabbing"></div>
+
+        <!-- Inline Airport Detail Card -->
+        <div id="airport-detail-card" class="hidden absolute top-5 left-5 z-20 w-80 max-w-[calc(100%-2.5rem)] rounded-2xl bg-white/95 p-4 backdrop-blur-sm border border-[#E6E2DC] shadow-[0_12px_32px_rgba(44,48,52,0.10)]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="detail-iata" class="split-flap-board split-flap-md"><span class="split-flap-fallback">HKG</span></span>
+              <span id="detail-region" class="rounded-md bg-[#FAF9F6] px-2 py-0.5 font-mono text-[10px] font-medium text-[#6B7280] border border-[#E6E2DC]">HK</span>
+            </div>
+            <button type="button" id="close-detail-btn" class="rounded-full p-1 text-[#6B7280] hover:bg-[#F3F0EB] hover:text-[#2C3034] transition" title="Close">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div id="detail-city" class="mt-3 split-flap-board split-flap-sm"><span class="split-flap-fallback">HONG KONG</span></div>
+          <div id="detail-category" class="text-[11px] font-mono uppercase tracking-wider text-[#C98474] mt-1.5">Home Base Hub</div>
+
+          <div class="mt-3.5 grid grid-cols-2 gap-2 border-t border-[#E6E2DC] pt-3 text-xs">
+            <div class="rounded-xl bg-[#FAF9F6] p-2.5 border border-[#E6E2DC]">
+              <div class="text-[10px] font-mono uppercase text-[#6B7280] mb-1">2026 Visits</div>
+              <div id="detail-visits" class="split-flap-board split-flap-xs"><span class="split-flap-fallback">-</span></div>
+            </div>
+            <div class="rounded-xl bg-[#FAF9F6] p-2.5 border border-[#E6E2DC]">
+              <div class="text-[10px] font-mono uppercase text-[#6B7280] mb-1">Est. Block Time</div>
+              <div id="detail-block" class="split-flap-board split-flap-xs"><span class="split-flap-fallback">-</span></div>
+            </div>
+            <div class="col-span-2 rounded-xl bg-[#FAF9F6] p-2.5 border border-[#E6E2DC] flex items-center justify-between gap-2">
+              <span class="text-[10px] font-mono uppercase text-[#6B7280]">Great-Circle</span>
+              <span id="detail-distance" class="split-flap-board split-flap-xs"><span class="split-flap-fallback">0 NM</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Legend -->
+        <div class="absolute bottom-4 right-4 flex flex-wrap items-center gap-3 rounded-full bg-white/92 px-3.5 py-1.5 border border-[#E6E2DC] font-mono text-[10px] text-[#6B7280] shadow-sm">
+          <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#6B9080]"></span>Long-Haul (&gt;3,000 NM)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-[#C98474]"></span>Asia / Regional (&le;3,000 NM)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MOON DISTANCE & LONGEST FLIGHTS -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between border-b border-[#E6E2DC] pb-3">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280]">Selected Records</p>
+          <h2 class="font-serif text-2xl font-medium text-[#2C3034] mt-0.5">Flight Milestones</h2>
+        </div>
+        <p class="text-xs text-[#6B7280] italic font-serif mt-1 sm:mt-0">Distance, endurance, and peak rhythm</p>
+      </div>
+
+      <!-- Moon Progress Card -->
+      <div class="editorial-card p-6 sm:p-7">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="font-serif text-xl font-medium text-[#2C3034]">Distance to the Moon</h3>
+              <span id="kpi-moon" class="split-flap-board split-flap-sm" data-flap-text="144.8%">
+                <span class="split-flap-fallback">144.8%</span>
+              </span>
+            </div>
+            <p class="mt-1.5 text-sm text-[#6B7280] max-w-2xl">
+              Your 2026 flying covered the full distance from Earth to the Moon (<span class="font-mono text-[#2C3034]">384,400 km</span>) and nearly halfway back.
+            </p>
+          </div>
+          <div class="font-mono text-left sm:text-right text-xs text-[#6B7280] shrink-0">
+            <div class="text-[#2C3034] font-medium">556,529 / 384,400 km</div>
+            <div class="text-[#6B9080] mt-0.5">+172,129 km beyond</div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <div class="relative h-2.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]">
+            <div class="h-full rounded-full bg-gradient-to-r from-[#6B9080] via-[#5B82A6] to-[#C98474]" style="width: 100%;"></div>
+            <div class="absolute top-0 bottom-0 w-0.5 bg-white shadow" style="left: 69%;" title="Moon 100% (384,400 km)"></div>
+          </div>
+          <div class="mt-2.5 flex justify-between font-mono text-[11px] text-[#6B7280]">
+            <span>Earth HKG (0%)</span>
+            <span class="text-[#2C3034] font-medium">Moon · 384,400 km (100%)</span>
+            <span class="text-[#C98474] font-medium">2026 Total (144.8%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Milestone Cards -->
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <button type="button" onclick="focusAirportByIata('DFW')" class="editorial-card p-5 text-left">
+          <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B9080]">Longest by Distance</p>
+          <div id="ms-dist-flt" class="split-flap-board split-flap-md mt-2.5" data-flap-text="CX876">
+            <span class="split-flap-fallback">CX876</span>
+          </div>
+          <p class="font-mono text-xs text-[#5B82A6] mt-2">HKG-DFW · A350-1000</p>
+          <p class="mt-3 pt-3 border-t border-[#E6E2DC] text-xs text-[#6B7280] flex flex-wrap items-center gap-1.5">
+            <span id="ms-dist-val" class="split-flap-board split-flap-xs" data-flap-text="7,048 NM">
+              <span class="split-flap-fallback">7,048 NM</span>
+            </span>
+            <span>· 14.5 HRS</span>
+          </p>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('DFW')" class="editorial-card p-5 text-left">
+          <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5B82A6]">Longest by Time</p>
+          <div id="ms-time-flt" class="split-flap-board split-flap-md mt-2.5" data-flap-text="CX875">
+            <span class="split-flap-fallback">CX875</span>
+          </div>
+          <p class="font-mono text-xs text-[#6B9080] mt-2">DFW-HKG · A350-1000</p>
+          <p class="mt-3 pt-3 border-t border-[#E6E2DC] text-xs text-[#6B7280] flex flex-wrap items-center gap-1.5">
+            <span id="ms-time-val" class="split-flap-board split-flap-xs" data-flap-text="16.3 HRS">
+              <span class="split-flap-fallback">16.3 HRS</span>
+            </span>
+            <span>· 7,048 NM</span>
+          </p>
+        </button>
+
+        <div class="editorial-card p-5">
+          <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C98474]">Peak Flying Month</p>
+          <p class="font-serif text-2xl font-medium text-[#2C3034] mt-2">August</p>
+          <p class="font-mono text-xs text-[#6B7280] mt-0.5">Summer Schedule Peak</p>
+          <p class="mt-3 pt-3 border-t border-[#E6E2DC] text-xs text-[#6B7280]"><span class="font-mono text-[#2C3034] font-medium">101.8 hrs</span> block time</p>
+        </div>
+
+        <button type="button" onclick="focusAirportByIata('TPE')" class="editorial-card p-5 text-left">
+          <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">Most Frequent Route</p>
+          <p class="font-serif text-2xl font-medium text-[#2C3034] mt-2">HKG ↔ TPE</p>
+          <p class="font-mono text-xs text-[#C98474] mt-0.5">Taipei Taoyuan (TW)</p>
+          <p class="mt-3 pt-3 border-t border-[#E6E2DC] text-xs text-[#6B7280]"><span class="font-mono text-[#2C3034] font-medium">8 visits</span> (16 sectors)</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. CHARTS & FLEET BREAKDOWN -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Monthly Block Hours Chart -->
+      <div class="editorial-card p-6 lg:col-span-7">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280]">Monthly Rhythm</p>
+            <h2 class="font-serif text-xl font-medium text-[#2C3034] mt-0.5">Monthly Block Hours 2026</h2>
+          </div>
+          <span class="rounded-full bg-[#F3F0EB] px-3 py-1 font-mono text-[11px] font-medium text-[#C98474] border border-[#E6E2DC]">
+            Peak: August 101.8 hrs
+          </span>
+        </div>
+        <div id="monthly-chart-wrap" class="relative h-72 w-full">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Fleet Breakdown Chart -->
+      <div class="editorial-card p-6 lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280]">Aircraft Mix</p>
+          <h2 class="font-serif text-xl font-medium text-[#2C3034] mt-0.5">Fleet Breakdown</h2>
+        </div>
+
+        <div id="fleet-chart-wrap" class="my-5 relative mx-auto h-52 w-52">
+          <canvas id="fleetChart"></canvas>
+          <div id="fleet-center-label" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span class="font-serif text-2xl font-medium text-[#2C3034]">815.3</span>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[#6B7280]">Total Hrs</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-xl bg-[#FAF9F6] p-3 border border-[#E6E2DC]">
+            <div class="flex items-center gap-1.5 font-medium text-[#2C3034]">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#5B82A6]"></span> A330
+            </div>
+            <div class="mt-1 font-mono font-semibold text-[#2C3034]">365.5 hrs</div>
+            <div class="text-[11px] text-[#6B7280]">118 sectors · 108,585 NM</div>
+          </div>
+
+          <div class="rounded-xl bg-[#FAF9F6] p-3 border border-[#E6E2DC]">
+            <div class="flex items-center gap-1.5 font-medium text-[#2C3034]">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#6B9080]"></span> A350-1000
+            </div>
+            <div class="mt-1 font-mono font-semibold text-[#2C3034]">240.0 hrs</div>
+            <div class="text-[11px] text-[#6B7280]">16 sectors · 106,539 NM</div>
+          </div>
+
+          <div class="rounded-xl bg-[#FAF9F6] p-3 border border-[#E6E2DC]">
+            <div class="flex items-center gap-1.5 font-medium text-[#2C3034]">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#C98474]"></span> A350-900
+            </div>
+            <div class="mt-1 font-mono font-semibold text-[#2C3034]">199.4 hrs</div>
+            <div class="text-[11px] text-[#6B7280]">22 sectors · 83,054 NM</div>
+          </div>
+
+          <div class="rounded-xl bg-[#FAF9F6] p-3 border border-[#E6E2DC]">
+            <div class="flex items-center gap-1.5 font-medium text-[#2C3034]">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#D4C5B9]"></span> Other / A35 / SIM
+            </div>
+            <div class="mt-1 font-mono font-semibold text-[#2C3034]">10.4 hrs</div>
+            <div class="text-[11px] text-[#6B7280]">5 sectors · 2,324 NM</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TOP 10 OUTPORT DESTINATIONS (FLAG-FREE, PRE-RENDERED HTML) -->
+    <section class="editorial-card p-6 sm:p-7">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-[#E6E2DC] pb-3">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280]">Frequent Horizons</p>
+          <h2 class="font-serif text-xl font-medium text-[#2C3034] mt-0.5">Top 10 Outport Destinations</h2>
+        </div>
+        <span class="font-mono text-[11px] text-[#6B7280]">Click any destination to locate on globe</span>
+      </div>
+
+      <div id="top10-list" class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <button type="button" onclick="focusAirportByIata('TPE')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">1.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">TPE</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Taipei Taoyuan</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">TW</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">8 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#C98474]" style="width: 100%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('KUL')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">2.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">KUL</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Kuala Lumpur</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">MY</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">5 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#6B9080]" style="width: 63%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('BKK')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">3.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">BKK</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Bangkok</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">TH</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">4 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#6B9080]" style="width: 50%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('NRT')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">4.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">NRT</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Tokyo Narita</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">JP</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">4 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 50%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('PEK')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">5.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">PEK</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Beijing Capital</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">CN</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">4 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 50%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('PVG')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">6.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">PVG</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Shanghai Pudong</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">CN</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">4 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 50%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('ICN')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">7.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">ICN</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Seoul Incheon</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">KR</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">4 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 50%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('FOC')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">8.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">FOC</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Fuzhou</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">CN</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">3 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 38%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('CAN')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">9.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">CAN</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Guangzhou</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">CN</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">3 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 38%;"></div></div>
+        </button>
+
+        <button type="button" onclick="focusAirportByIata('BOS')" class="w-full text-left rounded-2xl bg-[#FAF9F6] p-4 border border-[#E6E2DC] transition hover:border-[#D6CFC7] hover:bg-white">
+          <div class="flex items-center justify-between text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs text-[#6B7280] w-4">10.</span>
+              <span class="rounded-md bg-[#F3F0EB] px-2 py-0.5 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC]">BOS</span>
+              <span class="text-[#2C3034] font-medium text-xs sm:text-sm">Boston</span>
+              <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#6B7280] border border-[#E6E2DC]">US</span>
+            </div>
+            <span class="font-mono text-xs font-medium text-[#6B7280]">3 visits</span>
+          </div>
+          <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F3F0EB]"><div class="h-full rounded-full bg-[#5B82A6]" style="width: 38%;"></div></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. 20 REGIONS & TERRITORIES VISITED (FLAG-FREE ISO BADGE WALL, PRE-RENDERED) -->
+    <section class="editorial-card p-6 sm:p-7">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-[#E6E2DC] pb-3">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B7280]">Geography &amp; Footprints</p>
+          <h2 class="font-serif text-xl font-medium text-[#2C3034] mt-0.5">Regions &amp; Territories Visited (20)</h2>
+        </div>
+        <span class="rounded-full bg-[#F3F0EB] px-3 py-1 font-mono text-[11px] text-[#6B7280] border border-[#E6E2DC]">
+          39 Airports Total
+        </span>
+      </div>
+
+      <div id="regions-wall" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <button type="button" onclick="focusAirportByIata('BNE')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">AU</span><span class="font-mono text-[10px] text-[#6B7280]">2 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Australia</div></button>
+        <button type="button" onclick="focusAirportByIata('DAC')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">BD</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Bangladesh</div></button>
+        <button type="button" onclick="focusAirportByIata('YYZ')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">CA</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Canada</div></button>
+        <button type="button" onclick="focusAirportByIata('ZRH')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">CH</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Switzerland</div></button>
+        <button type="button" onclick="focusAirportByIata('PEK')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">CN</span><span class="font-mono text-[10px] text-[#6B7280]">8 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Mainland China</div></button>
+        <button type="button" onclick="focusAirportByIata('CDG')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">FR</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">France</div></button>
+        <button type="button" onclick="focusAirportByIata('HKG')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">HK</span><span class="font-mono text-[10px] text-[#6B7280]">Base</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Hong Kong</div></button>
+        <button type="button" onclick="focusAirportByIata('DPS')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">ID</span><span class="font-mono text-[10px] text-[#6B7280]">2 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Indonesia</div></button>
+        <button type="button" onclick="focusAirportByIata('MAA')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">IN</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">India</div></button>
+        <button type="button" onclick="focusAirportByIata('NRT')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">JP</span><span class="font-mono text-[10px] text-[#6B7280]">4 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Japan</div></button>
+        <button type="button" onclick="focusAirportByIata('ICN')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">KR</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">South Korea</div></button>
+        <button type="button" onclick="focusAirportByIata('KUL')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">MY</span><span class="font-mono text-[10px] text-[#6B7280]">2 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Malaysia</div></button>
+        <button type="button" onclick="focusAirportByIata('AMS')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">NL</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Netherlands</div></button>
+        <button type="button" onclick="focusAirportByIata('MNL')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">PH</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Philippines</div></button>
+        <button type="button" onclick="focusAirportByIata('SIN')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">SG</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Singapore</div></button>
+        <button type="button" onclick="focusAirportByIata('BKK')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">TH</span><span class="font-mono text-[10px] text-[#6B7280]">2 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Thailand</div></button>
+        <button type="button" onclick="focusAirportByIata('TPE')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">TW</span><span class="font-mono text-[10px] text-[#6B7280]">2 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Taiwan (TW)</div></button>
+        <button type="button" onclick="focusAirportByIata('BOS')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">US</span><span class="font-mono text-[10px] text-[#6B7280]">4 apts</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">United States</div></button>
+        <button type="button" onclick="focusAirportByIata('SGN')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">VN</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">Vietnam</div></button>
+        <button type="button" onclick="focusAirportByIata('JNB')" class="group text-left rounded-2xl bg-[#FAF9F6] p-3.5 border border-[#E6E2DC] transition hover:border-[#6B9080] hover:bg-white"><div class="flex items-center justify-between"><span class="rounded-lg bg-[#F3F0EB] px-2.5 py-1 font-mono text-xs font-semibold text-[#2C3034] border border-[#E6E2DC] group-hover:bg-[#6B9080] group-hover:text-white group-hover:border-[#6B9080] transition">ZA</span><span class="font-mono text-[10px] text-[#6B7280]">1 apt</span></div><div class="mt-2.5 text-xs font-medium text-[#2C3034]">South Africa</div></button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-[#E6E2DC] py-8 text-center">
+    <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B7280]">2026 Flight Year in Review · Cathay Pacific · Operating Sectors Only</p>
+    <p class="mt-1.5 font-serif text-sm italic text-[#6B7280]">Blue skies &amp; gentle tailwinds into 2027.</p>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. EXACT 2026 AIRPORT DATASET (39 AIRPORTS)
+    // =========================================================
+    const AIRPORTS = [
+      { iata: 'HKG', city: 'Hong Kong', country: 'HK', lat: 22.308, lon: 113.918, visits: 0 },
+      { iata: 'AMS', city: 'Amsterdam', country: 'NL', lat: 52.3105, lon: 4.7683, visits: 1 },
+      { iata: 'BKK', city: 'Bangkok', country: 'TH', lat: 13.69, lon: 100.75, visits: 4 },
+      { iata: 'BNE', city: 'Brisbane', country: 'AU', lat: -27.3842, lon: 153.118, visits: 2 },
+      { iata: 'BOS', city: 'Boston', country: 'US', lat: 42.3656, lon: -71.0096, visits: 3 },
+      { iata: 'CAN', city: 'Guangzhou', country: 'CN', lat: 23.3924, lon: 113.299, visits: 3 },
+      { iata: 'CDG', city: 'Paris', country: 'FR', lat: 49.0097, lon: 2.5479, visits: 1 },
+      { iata: 'CGO', city: 'Zhengzhou', country: 'CN', lat: 34.5197, lon: 113.841, visits: 2 },
+      { iata: 'CTS', city: 'Sapporo', country: 'JP', lat: 42.7752, lon: 141.692, visits: 2 },
+      { iata: 'CTU', city: 'Chengdu', country: 'CN', lat: 30.5785, lon: 103.947, visits: 1 },
+      { iata: 'DAC', city: 'Dhaka', country: 'BD', lat: 23.8433, lon: 90.3978, visits: 1 },
+      { iata: 'DFW', city: 'Dallas/Fort Worth', country: 'US', lat: 32.8998, lon: -97.0403, visits: 1 },
+      { iata: 'DPS', city: 'Denpasar (Bali)', country: 'ID', lat: -8.7482, lon: 115.167, visits: 1 },
+      { iata: 'FOC', city: 'Fuzhou', country: 'CN', lat: 25.9351, lon: 119.663, visits: 3 },
+      { iata: 'FUK', city: 'Fukuoka', country: 'JP', lat: 33.5859, lon: 130.451, visits: 1 },
+      { iata: 'HGH', city: 'Hangzhou', country: 'CN', lat: 30.2295, lon: 120.434, visits: 2 },
+      { iata: 'HKT', city: 'Phuket', country: 'TH', lat: 8.1132, lon: 98.3169, visits: 1 },
+      { iata: 'ICN', city: 'Seoul Incheon', country: 'KR', lat: 37.4602, lon: 126.441, visits: 4 },
+      { iata: 'JFK', city: 'New York JFK', country: 'US', lat: 40.6413, lon: -73.7781, visits: 1 },
+      { iata: 'JNB', city: 'Johannesburg', country: 'ZA', lat: -26.1367, lon: 28.2411, visits: 1 },
+      { iata: 'KHH', city: 'Kaohsiung', country: 'TW', lat: 22.5771, lon: 120.35, visits: 1 },
+      { iata: 'KIX', city: 'Osaka Kansai', country: 'JP', lat: 34.4347, lon: 135.244, visits: 2 },
+      { iata: 'KUL', city: 'Kuala Lumpur', country: 'MY', lat: 2.7456, lon: 101.71, visits: 5 },
+      { iata: 'MAA', city: 'Chennai', country: 'IN', lat: 12.9941, lon: 80.1709, visits: 2 },
+      { iata: 'MNL', city: 'Manila', country: 'PH', lat: 14.5086, lon: 121.019, visits: 2 },
+      { iata: 'NRT', city: 'Tokyo Narita', country: 'JP', lat: 35.772, lon: 140.393, visits: 4 },
+      { iata: 'ORD', city: 'Chicago O\'Hare', country: 'US', lat: 41.9742, lon: -87.9073, visits: 2 },
+      { iata: 'PEK', city: 'Beijing Capital', country: 'CN', lat: 40.0799, lon: 116.603, visits: 4 },
+      { iata: 'PEN', city: 'Penang', country: 'MY', lat: 5.2971, lon: 100.277, visits: 1 },
+      { iata: 'PVG', city: 'Shanghai Pudong', country: 'CN', lat: 31.1443, lon: 121.808, visits: 4 },
+      { iata: 'SGN', city: 'Ho Chi Minh City', country: 'VN', lat: 10.8188, lon: 106.652, visits: 1 },
+      { iata: 'SIN', city: 'Singapore', country: 'SG', lat: 1.3644, lon: 103.992, visits: 2 },
+      { iata: 'SUB', city: 'Surabaya', country: 'ID', lat: -7.3798, lon: 112.787, visits: 1 },
+      { iata: 'SYD', city: 'Sydney', country: 'AU', lat: -33.9399, lon: 151.175, visits: 1 },
+      { iata: 'TPE', city: 'Taipei Taoyuan', country: 'TW', lat: 25.0797, lon: 121.234, visits: 8 },
+      { iata: 'WUH', city: 'Wuhan', country: 'CN', lat: 30.7838, lon: 114.208, visits: 2 },
+      { iata: 'XMN', city: 'Xiamen', country: 'CN', lat: 24.544, lon: 118.128, visits: 1 },
+      { iata: 'YYZ', city: 'Toronto Pearson', country: 'CA', lat: 43.6777, lon: -79.6248, visits: 1 },
+      { iata: 'ZRH', city: 'Zurich', country: 'CH', lat: 47.4582, lon: 8.5555, visits: 1 }
+    ];
+
+    const HKG = AIRPORTS[0];
+
+    function haversineNM(lat1, lon1, lat2, lon2) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R_NM = 3440.065;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R_NM * c);
+    }
+
+    AIRPORTS.forEach(a => {
+      a.nm = a.iata === 'HKG' ? 0 : haversineNM(HKG.lat, HKG.lon, a.lat, a.lon);
+    });
+
+    function getRouteCategory(nm) {
+      if (nm > 3000) return { label: 'Long-Haul (>3,000 NM)', color: '#6B9080', textClass: 'text-[#6B9080]' };
+      return { label: 'Asia / Regional (<=3,000 NM)', color: '#C98474', textClass: 'text-[#C98474]' };
+    }
+
+    // =========================================================
+    // 2. SPLIT-FLAP (SOLARI BOARD) ANIMATION ENGINE
+    // =========================================================
+    const FLAP_DIGITS = '0123456789';
+    const FLAP_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    function animateSplitFlap(element, targetText, options) {
+      if (!element) return;
+      const opts = options || {};
+      const text = String(targetText);
+      const speed = opts.speed || 85;
+      const cycles = opts.cycles || 16;
+      const stagger = opts.stagger || 160;
+
+      if (element._flapTimers) {
+        element._flapTimers.forEach(t => clearTimeout(t));
+      }
+      element._flapTimers = [];
+
+      element.innerHTML = '';
+      const chars = text.split('');
+
+      chars.forEach((char, idx) => {
+        const tile = document.createElement('span');
+        tile.className = 'split-flap-tile';
+
+        if (char === ' ') {
+          tile.classList.add('is-space');
+          tile.innerHTML = '&nbsp;';
+          element.appendChild(tile);
+          return;
+        }
+
+        const isDigit = /[0-9]/.test(char);
+        const isLetter = /[A-Za-z]/.test(char);
+
+        if (!isDigit && !isLetter) {
+          tile.classList.add('is-punct');
+          tile.textContent = char;
+          element.appendChild(tile);
+          return;
+        }
+
+        const pool = isDigit ? FLAP_DIGITS : FLAP_LETTERS;
+        const targetChar = isLetter ? char.toUpperCase() : char;
+        tile.textContent = pool[Math.floor(Math.random() * pool.length)];
+        element.appendChild(tile);
+
+        // Progressive left-to-right cycles so each tile locks in deliberately
+        const totalSteps = cycles + idx * 2 + Math.floor(Math.random() * 3);
+        const startDelay = idx * stagger;
+
+        for (let step = 1; step <= totalSteps; step++) {
+          const timer = setTimeout(() => {
+            tile.classList.remove('flipping');
+            void tile.offsetWidth;
+            tile.classList.add('flipping');
+            tile.textContent = (step === totalSteps)
+              ? targetChar
+              : pool[Math.floor(Math.random() * pool.length)];
+          }, startDelay + step * speed);
+          element._flapTimers.push(timer);
+        }
+      });
+    }
+
+    function playAllSplitFlapBoards() {
+      const boards = document.querySelectorAll('[data-flap-text]');
+      boards.forEach((el, i) => {
+        const target = el.getAttribute('data-flap-text');
+        setTimeout(() => {
+          animateSplitFlap(el, target, {
+            cycles: 14,
+            stagger: target.length > 6 ? 140 : 185,
+            speed: 85
+          });
+        }, i * 160);
+      });
+    }
+
+    function playAllSplitFlapBoards() {
+      const boards = document.querySelectorAll('[data-flap-text]');
+      boards.forEach((el, i) => {
+        const target = el.getAttribute('data-flap-text');
+        setTimeout(() => {
+          animateSplitFlap(el, target, {
+            cycles: 5,
+            stagger: target.length > 6 ? 32 : 48,
+            speed: 38
+          });
+        }, i * 55);
+      });
+    }
+
+    // =========================================================
+    // 3. SAFE AIRPORT DETAIL CARD & GLOBE CONTROLS
+    // =========================================================
+    let globeInstance = null;
+    let isAutoRotating = false;
+
+    function showAirportDetail(airport) {
+      const card = document.getElementById('airport-detail-card');
+      if (!card || !airport) return;
+
+      const cat = airport.iata === 'HKG'
+        ? { label: 'Home Base Hub', textClass: 'text-[#2C3034]' }
+        : getRouteCategory(airport.nm);
+
+      const regionEl = document.getElementById('detail-region');
+      if (regionEl) regionEl.textContent = airport.country;
+
+      const catEl = document.getElementById('detail-category');
+      if (catEl) {
+        catEl.textContent = cat.label;
+        catEl.className = 'text-[11px] font-mono uppercase tracking-wider mt-1.5 ' + cat.textClass;
+      }
+
+      const visitsText = airport.iata === 'HKG'
+        ? '161 SECTORS'
+        : airport.visits + (airport.visits === 1 ? ' VISIT' : ' VISITS');
+      const blockText = airport.iata === 'HKG'
+        ? 'BASE HUB'
+        : (airport.nm / 450 + 0.5).toFixed(1) + ' HRS';
+      const distText = airport.iata === 'HKG'
+        ? '0 NM'
+        : airport.nm.toLocaleString() + ' NM';
+
+      card.classList.remove('hidden');
+
+      try {
+        animateSplitFlap(document.getElementById('detail-iata'), airport.iata, { cycles: 10, stagger: 120, speed: 75 });
+        animateSplitFlap(document.getElementById('detail-city'), airport.city.toUpperCase(), { cycles: 10, stagger: 70, speed: 70 });
+        animateSplitFlap(document.getElementById('detail-visits'), visitsText, { cycles: 10, stagger: 80, speed: 75 });
+        animateSplitFlap(document.getElementById('detail-block'), blockText, { cycles: 10, stagger: 85, speed: 75 });
+        animateSplitFlap(document.getElementById('detail-distance'), distText, { cycles: 10, stagger: 80, speed: 75 });
+      } catch (e) {
+        console.warn('Detail board error:', e);
+      }
+    }
+
+    window.focusAirportByIata = function (iata) {
+      const airport = AIRPORTS.find(a => a.iata === iata);
+      if (!airport) return;
+      const section = document.getElementById('globe-section');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showAirportDetail(airport);
+      if (globeInstance) {
+        const targetAlt = airport.nm > 3000 ? 1.55 : 1.15;
+        globeInstance.pointOfView({ lat: airport.lat, lng: airport.lon, altitude: targetAlt }, 900);
+      }
+    };
+
+    function buildRoutes(filterType) {
+      const outports = AIRPORTS.filter(a => a.iata !== 'HKG');
+      const filtered = outports.filter(a => {
+        if (filterType === 'long') return a.nm > 3000;
+        if (filterType === 'regional') return a.nm <= 3000;
+        return true;
+      });
+
+      const arcs = filtered.map(dest => ({
+        startLat: HKG.lat,
+        startLng: HKG.lon,
+        endLat: dest.lat,
+        endLng: dest.lon,
+        iata: dest.iata,
+        city: dest.city,
+        country: dest.country,
+        visits: dest.visits,
+        nm: dest.nm,
+        color: getRouteCategory(dest.nm).color
+      }));
+
+      return { arcs, points: [HKG, ...filtered] };
+    }
+
+    function initGlobe() {
+      const container = document.getElementById('globe-container');
+      if (!container) return;
+      if (typeof Globe === 'undefined') {
+        container.innerHTML = '<div class="flex h-full flex-col items-center justify-center p-6 text-center text-sm text-[#6B7280]"><p class="font-medium text-[#2C3034]">3D Globe preview unavailable offline</p><p class="mt-1 text-xs">Click any destination in Top 10 or Regions below to view its split-flap flight card.</p></div>';
+        return;
+      }
+
+      const data = buildRoutes('all');
+
+      globeInstance = Globe()(container)
+        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+        .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+        .backgroundColor('#F4F6F8')
+        .atmosphereColor('#93C5FD')
+        .atmosphereAltitude(0.15)
+        .width(container.clientWidth)
+        .height(container.clientHeight)
+        .pointsData(data.points)
+        .pointLat(d => d.lat)
+        .pointLng(d => d.lon)
+        .pointColor(d => d.iata === 'HKG' ? '#2C3034' : getRouteCategory(d.nm).color)
+        .pointAltitude(d => d.iata === 'HKG' ? 0.045 : 0.015 + (d.visits * 0.003))
+        .pointRadius(d => d.iata === 'HKG' ? 0.65 : 0.28 + (d.visits * 0.05))
+        .onPointClick(d => { if (d) window.focusAirportByIata(d.iata); })
+        .pointLabel(d => '<div style="background:#FFFFFF;border:1px solid #E6E2DC;border-radius:10px;padding:6px 10px;font-family:DM Sans,sans-serif;font-size:12px;color:#2C3034;box-shadow:0 6px 16px rgba(44,48,52,0.12);"><strong>' + d.iata + '</strong> · ' + d.city + ' (' + d.country + ')</div>')
+        .arcsData(data.arcs)
+        .arcStartLat(d => d.startLat)
+        .arcStartLng(d => d.startLng)
+        .arcEndLat(d => d.endLat)
+        .arcEndLng(d => d.endLng)
+        .arcColor(d => d.color)
+        .arcDashLength(1)
+        .arcDashGap(0)
+        .arcDashAnimateTime(0)
+        .arcStroke(d => 0.45 + (d.visits * 0.1))
+        .arcAltitudeAutoScale(0.35)
+        .onArcClick(d => { if (d) window.focusAirportByIata(d.iata); });
+
+      globeInstance.pointOfView({ lat: 24, lng: 114, altitude: 2.15 }, 700);
+
+      const controls = globeInstance.controls();
+      if (controls) {
+        controls.autoRotate = false;
+        controls.autoRotateSpeed = 0.4;
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+      }
+
+      window.addEventListener('resize', () => {
+        if (globeInstance && container) {
+          globeInstance.width(container.clientWidth).height(container.clientHeight);
+        }
+      });
+    }
+
+    // =========================================================
+    // 4. CHART.JS CHARTS WITH GRACEFUL CSS/HTML FALLBACKS
+    // =========================================================
+    function initCharts() {
+      const monthlyValues = [91.3, 53.8, 8.3, 88.0, 83.2, 30.7, 74.0, 101.8, 71.0, 76.1, 59.3, 77.7];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      if (typeof Chart === 'undefined') {
+        const wrap = document.getElementById('monthly-chart-wrap');
+        if (wrap) {
+          wrap.innerHTML = '<div class="flex h-full items-end gap-2 pt-4 pb-6">' +
+            monthlyValues.map((v, i) => {
+              const pct = Math.round((v / 105) * 100);
+              const color = i === 7 ? '#C98474' : '#6B9080';
+              return '<div class="flex flex-1 flex-col items-center gap-1 h-full justify-end">' +
+                '<span class="font-mono text-[9px] text-[#6B7280]">' + v + '</span>' +
+                '<div class="w-full rounded-t" style="height:' + pct + '%;background:' + color + ';"></div>' +
+                '<span class="font-mono text-[10px] text-[#6B7280]">' + months[i] + '</span></div>';
+            }).join('') + '</div>';
+        }
+        return;
+      }
+
+      const monthlyCanvas = document.getElementById('monthlyChart');
+      if (monthlyCanvas) {
+        new Chart(monthlyCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: months,
+            datasets: [{
+              label: 'Block Hours',
+              data: monthlyValues,
+              backgroundColor: monthlyValues.map((_, i) => i === 7 ? '#C98474' : '#6B9080'),
+              borderRadius: 6,
+              borderSkipped: false,
+              hoverBackgroundColor: '#5B82A6'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#FFFFFF',
+                titleColor: '#2C3034',
+                bodyColor: '#5B82A6',
+                borderColor: '#E6E2DC',
+                borderWidth: 1,
+                padding: 10,
+                callbacks: { label: ctx => ' ' + ctx.parsed.y.toFixed(1) + ' hrs' }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#6B7280', font: { family: 'JetBrains Mono', size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: '#ECE8E1' },
+                ticks: {
+                  color: '#6B7280',
+                  font: { family: 'JetBrains Mono', size: 11 },
+                  callback: val => val + 'h'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const fleetCanvas = document.getElementById('fleetChart');
+      if (fleetCanvas) {
+        new Chart(fleetCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['A330', 'A350-1000', 'A350-900', 'Other / A35 / SIM'],
+            datasets: [{
+              data: [365.5, 240.0, 199.4, 10.4],
+              backgroundColor: ['#5B82A6', '#6B9080', '#C98474', '#D4C5B9'],
+              borderColor: '#FFFFFF',
+              borderWidth: 3,
+              hoverOffset: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#FFFFFF',
+                titleColor: '#2C3034',
+                bodyColor: '#2C3034',
+                borderColor: '#E6E2DC',
+                borderWidth: 1,
+                callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed + ' hrs' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // 5. SAFE INITIALIZATION WITH ISOLATED TRY/CATCH BLOCKS
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Split-flap boards
+      try {
+        playAllSplitFlapBoards();
+        const replayBtn = document.getElementById('replay-board-btn');
+        if (replayBtn) replayBtn.addEventListener('click', playAllSplitFlapBoards);
+      } catch (err) {
+        console.error('Split-flap init error:', err);
+      }
+
+      // Globe filter buttons & controls
+      try {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+              b.className = 'filter-btn rounded-full bg-[#F3F0EB] px-3.5 py-1.5 text-xs font-medium text-[#2C3034] border border-[#E6E2DC] transition hover:bg-[#E6E2DC]';
+            });
+            btn.className = 'filter-btn active rounded-full bg-[#5B82A6] px-3.5 py-1.5 text-xs font-medium text-white border border-[#5B82A6] transition hover:opacity-90';
+
+            const filter = btn.getAttribute('data-filter');
+            if (globeInstance) {
+              const data = buildRoutes(filter);
+              globeInstance.arcsData(data.arcs).pointsData(data.points);
+              if (filter === 'long') {
+                globeInstance.pointOfView({ lat: 36, lng: 45, altitude: 2.35 }, 800);
+              } else if (filter === 'regional') {
+                globeInstance.pointOfView({ lat: 24, lng: 114, altitude: 1.3 }, 800);
+              } else {
+                globeInstance.pointOfView({ lat: 24, lng: 114, altitude: 2.15 }, 800);
+              }
+            }
+          });
+        });
+
+        const resetBtn = document.getElementById('reset-hkg-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            const card = document.getElementById('airport-detail-card');
+            if (card) card.classList.add('hidden');
+            if (globeInstance) globeInstance.pointOfView({ lat: 22.308, lng: 113.918, altitude: 2.05 }, 800);
+          });
+        }
+
+        const rotateBtn = document.getElementById('toggle-rotate-btn');
+        if (rotateBtn) {
+          rotateBtn.addEventListener('click', () => {
+            isAutoRotating = !isAutoRotating;
+            const stateEl = document.getElementById('rotate-state');
+            if (stateEl) stateEl.textContent = isAutoRotating ? 'ON' : 'OFF';
+            if (globeInstance && globeInstance.controls()) {
+              globeInstance.controls().autoRotate = isAutoRotating;
+            }
+          });
+        }
+
+        const closeBtn = document.getElementById('close-detail-btn');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            const card = document.getElementById('airport-detail-card');
+            if (card) card.classList.add('hidden');
+          });
+        }
+      } catch (err) {
+        console.error('Controls init error:', err);
+      }
+
+      // Charts
+      try {
+        initCharts();
+      } catch (err) {
+        console.error('Charts init error:', err);
+      }
+
+      // 3D Globe
+      try {
+        initGlobe();
+      } catch (err) {
+        console.error('Globe init error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
